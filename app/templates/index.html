@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project_name }} - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a4f9c; /* SBI Blue */
+            --secondary: #f37021; /* SBI Orange */
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .progress-container {
+            margin-top: 2rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .progress-bar-bg {
+            height: 12px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .log-container {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: 'monospace';
+            font-size: 0.85rem;
+            height: 200px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+        }
+
+        .log-entry { margin-bottom: 0.4rem; }
+        .log-time { color: #94a3b8; margin-right: 0.5rem; }
+
+        .stats-val {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>{{ project_name }} Dashboard</h1>
+            <div id="app-status" class="status-badge">System Ready</div>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-title">Setup & Initialization</div>
+                <button onclick="initSchema()" class="btn btn-outline">Initialize Schema</button>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Creates uniqueness constraints and performance indexes for Graph queries.</p>
+            </div>
+            <div class="card">
+                <div class="card-title">Data Generation</div>
+                <button onclick="startSeeding()" class="btn btn-primary">Start Seeding (1M Records)</button>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Generates Customers, Accounts, and Plants 8 Fraud Scenarios.</p>
+            </div>
+            <div class="card">
+                <div class="card-title">Business Intelligence</div>
+                <button onclick="fetchAnalytics()" class="btn btn-outline" style="border-color: var(--secondary); color: var(--secondary);">Run Basic Analytics</button>
+                <button onclick="fetchIntermediateAnalytics()" class="btn btn-outline" style="border-color: #6366f1; color: #6366f1; margin-top: 0.5rem;">Run Intermediate Analytics</button>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Runs Q1-Q8 basic and intermediate Cypher queries to analyze behavior.</p>
+            </div>
+        </div>
+
+        <div id="analytics-section" class="progress-container" style="display: none; border-left: 4px solid var(--secondary);">
+            <h2 style="margin-top: 0; color: var(--secondary);">Basic Analytics (Phase 2)</h2>
+            <div id="analytics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <!-- Result cards will be injected here -->
+            </div>
+        </div>
+
+        <div id="intermediate-section" class="progress-container" style="display: none; border-left: 4px solid #6366f1;">
+            <h2 style="margin-top: 0; color: #6366f1;">Intermediate Analytics (Phase 3)</h2>
+            <div id="intermediate-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                <!-- Result cards will be injected here -->
+            </div>
+        </div>
+
+        <div id="progress-section" class="progress-container" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                <div>
+                    <h3 id="current-stage" style="margin: 0; color: var(--primary);">Preparing...</h3>
+                    <p id="current-msg" style="margin: 0.5rem 0 0 0; color: var(--text-muted);">Please wait while we setup the environment.</p>
+                </div>
+                <div id="percentage-label" style="font-size: 1.5rem; font-weight: 700; color: var(--secondary);">0%</div>
+            </div>
+            
+            <div class="progress-bar-bg">
+                <div id="progress-bar" class="progress-bar-fill"></div>
+            </div>
+
+            <div id="stats-area" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem;">
+                <div style="text-align: center;">
+                    <div class="card-title" style="font-size: 0.75rem;">Customers</div>
+                    <div id="stat-cust" class="stats-val" style="font-size: 1.2rem;">0</div>
+                </div>
+                <div style="text-align: center;">
+                    <div class="card-title" style="font-size: 0.75rem;">Accounts</div>
+                    <div id="stat-acc" class="stats-val" style="font-size: 1.2rem;">0</div>
+                </div>
+                <div style="text-align: center;">
+                    <div class="card-title" style="font-size: 0.75rem;">Transactions</div>
+                    <div id="stat-txn" class="stats-val" style="font-size: 1.2rem;">0</div>
+                </div>
+            </div>
+
+            <div id="log" class="log-container">
+                <div class="log-entry"><span class="log-time">12:00:00</span> Dashboard initialized.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pollingInterval = null;
+
+        function logToConsole(msg) {
+            const log = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            log.innerHTML += `<div class="log-entry"><span class="log-time">${time}</span> ${msg}</div>`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        async function initSchema() {
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "Initializing...";
+            btn.disabled = true;
+
+            logToConsole("Requesting Schema Initialization...");
+            try {
+                const res = await fetch('/api/schema/init', { method: 'POST' });
+                const data = await res.json();
+                if (res.ok) {
+                    logToConsole("SUCCESS: Schema initialized successfully.");
+                    alert("Schema initialized! Constraints and Indexes are ready.");
+                } else {
+                    logToConsole("ERROR: " + data.detail);
+                }
+            } catch (e) {
+                logToConsole("ERROR: Connection failed. Is Neo4j running?");
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function startSeeding() {
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "Starting Seeder...";
+            btn.disabled = true;
+
+            document.getElementById('progress-section').style.display = 'block';
+            logToConsole("Starting Data Seeding...");
+            try {
+                const res = await fetch('/api/seeder/run?scale=0.1', { method: 'POST' });
+                if (res.ok) {
+                    startPolling();
+                } else {
+                    const data = await res.json();
+                    logToConsole("ERROR: " + data.detail);
+                }
+            } catch (e) {
+                logToConsole("ERROR: Connection failed.");
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function fetchAnalytics() {
+            document.getElementById('analytics-section').style.display = 'block';
+            const grid = document.getElementById('analytics-grid');
+            grid.innerHTML = '<p>Running Cypher queries...</p>';
+            
+            try {
+                const res = await fetch('/api/analytics/summary');
+                const data = await res.json();
+                
+                grid.innerHTML = '';
+                // Render Top Customers
+                renderAnalyticsCard('Top 10 Customers', data.top_customers, 'name', 'accounts', 'Customer Name', 'Accounts');
+                renderAnalyticsCard('Top 10 Merchants', data.top_merchants, 'name', 'volume', 'Merchant Name', 'Txn Volume');
+                renderAnalyticsCard('Avg by Category', data.avg_by_category, 'category', 'avg_amount', 'Category', 'Avg Amount');
+                renderAnalyticsCard('Txn by Account Type', data.txn_by_type, 'type', 'transactions', 'Account Type', 'Total Txns');
+                
+            } catch (e) {
+                grid.innerHTML = `<p style="color:red;">Error fetching analytics: ${e.message}</p>`;
+            }
+        }
+
+        function renderAnalyticsCard(title, items, keyName, valName, keyLabel, valLabel) {
+            const grid = document.getElementById('analytics-grid');
+            let rows = items.map(i => `<tr><td style="font-size:0.8rem; padding: 0.2rem 0;">${i[keyName]}</td><td style="font-weight:bold; text-align: right; padding: 0.2rem 0;">${Math.round(i[valName])}</td></tr>`).join('');
+            
+            grid.innerHTML += `
+                <div class="card" style="padding:1rem; border:1px solid #eee;">
+                    <div class="card-title" style="font-size:0.7rem;">${title}</div>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid #ddd; text-align: left; font-size: 0.75rem; color: var(--text-muted);">
+                                <th style="padding-bottom: 0.5rem;">${keyLabel}</th>
+                                <th style="padding-bottom: 0.5rem; text-align: right;">${valLabel}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function fetchIntermediateAnalytics() {
+            document.getElementById('intermediate-section').style.display = 'block';
+            const grid = document.getElementById('intermediate-grid');
+            grid.innerHTML = '<p>Processing pattern comprehension and WITH chains...</p>';
+            
+            try {
+                const res = await fetch('/api/analytics/intermediate');
+                const data = await res.json();
+                
+                grid.innerHTML = '';
+                renderIntermediateCard('Transaction Tier Distribution', data.txn_classification, 'amount', 'risk_tier', 'Amount Range', 'Risk Tier');
+                renderIntermediateCard('Dormant Accounts', data.dormant_accounts, 'id', 'balance', 'Account ID', 'Balance');
+                renderIntermediateCard('Financial Summary', data.account_financial_summary, 'account', 'total', 'Account', 'Total Value');
+                renderIntermediateCard('Potential Device Risks', data.shared_device_flag, 'potential_risk_account', 'shared_device_id', 'Risk Account', 'Shared Device ID');
+                
+            } catch (e) {
+                grid.innerHTML = `<p style="color:red;">Error fetching intermediate analytics: ${e.message}</p>`;
+            }
+        }
+
+        function renderIntermediateCard(title, items, keyName, valName, keyLabel, valLabel) {
+            const grid = document.getElementById('intermediate-grid');
+            let rows = items.map(i => `<tr><td style="font-size:0.75rem; padding: 0.2rem 0;">${i[keyName]}</td><td style="font-weight:bold; text-align: right; padding: 0.2rem 0;">${typeof i[valName] === 'number' ? Math.round(i[valName]) : i[valName]}</td></tr>`).join('');
+            
+            grid.innerHTML += `
+                <div class="card" style="padding:1rem; border:1px solid #6366f1;">
+                    <div class="card-title" style="font-size:0.7rem; color: #6366f1;">${title}</div>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid #ddd; text-align: left; font-size: 0.75rem; color: #6366f1;">
+                                <th style="padding-bottom: 0.5rem;">${keyLabel}</th>
+                                <th style="padding-bottom: 0.5rem; text-align: right;">${valLabel}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function startPolling() {
+            if (pollingInterval) return;
+            pollingInterval = setInterval(async () => {
+                const res = await fetch('/api/seeder/status');
+                const data = await res.json();
+                
+                // Update UI
+                document.getElementById('progress-bar').style.width = data.percentage + '%';
+                document.getElementById('percentage-label').innerText = data.percentage + '%';
+                document.getElementById('current-msg').innerText = data.message;
+                document.getElementById('app-status').innerText = data.status === 'busy' ? 'Processing...' : 'Idle';
+                
+                if (data.stats) {
+                    if (data.stats.customers) document.getElementById('stat-cust').innerText = data.stats.customers;
+                    if (data.stats.accounts) document.getElementById('stat-acc').innerText = data.stats.accounts;
+                    if (data.stats.transactions) document.getElementById('stat-txn').innerText = data.stats.transactions;
+                }
+
+                if (data.percentage === 100 && data.status === 'idle') {
+                    clearInterval(pollingInterval);
+                    pollingInterval = null;
+                    logToConsole("FINISHED: Seeding operation completed.");
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
